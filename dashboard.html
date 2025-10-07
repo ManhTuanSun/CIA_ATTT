@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển - PTIT CIA Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Thư viện mã hóa để tính hash -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body>
+    <div class="container dashboard-container">
+        <header>
+            <div class="header-left">
+                <img src="https://ptit.daotaotuxa.net/wp-content/uploads/2025/02/logo-ptit-logo-1.png" alt="Logo PTIT"
+                    class="logo-small">
+                <h2>Bảng Điều Khiển Học Vụ</h2>
+            </div>
+            <div>
+                <span id="welcomeMessage" class="welcome-message"></span>
+                <a href="login.html" onclick="localStorage.clear()">Đăng xuất</a>
+            </div>
+        </header>
+
+        <!-- ====================================================== -->
+        <!-- PHẦN 1: TÍNH BÍ MẬT (CONFIDENTIALITY) -->
+        <!-- ====================================================== -->
+        <div class="section">
+            <h3>I. Phân tích Tính Bí mật (Confidentiality)</h3>
+            <div class="info-box">
+                <strong>Minh họa:</strong> Dựa vào vai trò, các chức năng và dữ liệu nhạy cảm sẽ bị từ chối hoặc được
+                phép truy cập.
+            </div>
+            <h4>1.1. Bảng phân quyền chức năng</h4>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Chức năng / Dữ liệu</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái truy cập</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Xem Điểm cá nhân</td>
+                        <td>Xem kết quả học tập của chính mình.</td>
+                        <td class="access-allowed">Được phép</td>
+                    </tr>
+                    <tr class="permission-row" data-role="giangvien">
+                        <td><strong>Nhập điểm cho lớp học</strong></td>
+                        <td>Nhập và quản lý điểm cho sinh viên.</td>
+                        <td class="access-status"></td>
+                    </tr>
+                    <tr class="permission-row" data-role="admin">
+                        <td><strong>Quản lý hồ sơ toàn bộ sinh viên</strong></td>
+                        <td>Xem và chỉnh sửa thông tin của tất cả sinh viên.</td>
+                        <td class="access-status"></td>
+                    </tr>
+                    <tr class="permission-row" data-role="admin">
+                        <td><strong>Xem báo cáo tài chính</strong></td>
+                        <td>Truy cập dữ liệu tài chính, lương thưởng.</td>
+                        <td class="access-status"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Bảng dữ liệu của Admin - Mặc định ẩn -->
+            <div class="admin-data-section" style="display: none;">
+                <hr class="demo-divider">
+                <h4>1.2. Demo Dữ liệu của Quản trị viên</h4>
+
+                <h5>Bảng: Quản lý Hồ sơ Sinh viên</h5>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ và tên</th>
+                            <th>Ngày sinh</th>
+                            <th>Số CCCD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sinhvien-table-body">
+                        <tr>
+                            <td>B20DCCN001</td>
+                            <td>Nguyễn Văn An</td>
+                            <td>01/01/2002</td>
+                            <td>001202...789</td>
+                        </tr>
+                        <tr>
+                            <td>B20DCCN002</td>
+                            <td>Trần Thị Bình</td>
+                            <td>15/05/2002</td>
+                            <td>001202...790</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="add-form">
+                    <input type="text" id="sv-ma" placeholder="Mã SV">
+                    <input type="text" id="sv-ten" placeholder="Họ và tên">
+                    <input type="text" id="sv-ngaysinh" placeholder="Ngày sinh">
+                    <input type="text" id="sv-cccd" placeholder="Số CCCD">
+                    <button id="add-sv-btn">Thêm Sinh viên</button>
+                </div>
+
+                <br>
+                <h5>Bảng: Báo cáo Tài chính (Dữ liệu tuyệt mật)</h5>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hạng mục</th>
+                            <th>Số tiền (VNĐ)</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taichinh-table-body">
+                        <tr>
+                            <td>Quỹ lương tháng 10</td>
+                            <td>-2,500,000,000</td>
+                            <td>Chi trả cho cán bộ, giảng viên.</td>
+                        </tr>
+                        <tr>
+                            <td>Tổng thu học phí kỳ 1</td>
+                            <td>+15,000,000,000</td>
+                            <td>80% sinh viên đã hoàn thành.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="add-form">
+                    <input type="text" id="tc-hangmuc" placeholder="Hạng mục">
+                    <input type="number" id="tc-sotien" placeholder="Số tiền">
+                    <input type="text" id="tc-ghichu" placeholder="Ghi chú">
+                    <button id="add-tc-btn">Thêm Giao dịch</button>
+                </div>
+                <div class="info-box-risk">
+                    <strong>Rủi ro về Tính Bí mật:</strong> Nếu tài khoản Admin bị chiếm đoạt, kẻ tấn công có toàn quyền
+                    xem và thêm/sửa/xóa các dữ liệu cực kỳ nhạy cảm này.
+                </div>
+            </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- PHẦN 2: TÍNH TOÀN VẸN (INTEGRITY) -->
+        <!-- ====================================================== -->
+        <div class="section">
+            <h3>II. Phân tích Tính Toàn vẹn (Integrity)</h3>
+
+            <h4>Demo 1: Sửa đổi Dữ liệu Học vụ</h4>
+            <div class="info-box">
+                <strong>Bối cảnh:</strong> Chỉ người có quyền (Giảng viên, Admin) mới có thể sửa điểm. Sinh viên chỉ có
+                thể xem.
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Sinh viên</th>
+                        <th>Môn học</th>
+                        <th>Điểm hiện tại</th>
+                        <th>Hành động sửa điểm</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Nguyễn Văn A</td>
+                        <td>An toàn Bảo mật HTTT</td>
+                        <td id="diem-goc">8.5</td>
+                        <td>
+                            <input type="number" id="diem-moi" min="0" max="10" step="0.1" value="8.5" disabled>
+                            <button id="update-diem-btn" disabled>Cập nhật điểm</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="info-box-risk" id="integrity-risk-diem" style="display: none;">
+                <strong>Cảnh báo Tính Toàn vẹn:</strong> Điểm đã bị thay đổi! Nếu không có hệ thống giám sát (SIEM),
+                hành vi này rất khó bị phát hiện.
+            </div>
+
+            <hr class="demo-divider">
+
+            <h4>Demo 2: Quản lý và Kiểm tra Toàn vẹn File</h4>
+            <div class="info-box">
+                <strong>Minh họa:</strong> Chọn một file từ máy tính. Hệ thống sẽ tính mã hash và thêm vào bảng quản lý.
+                Bạn có thể tải về file đã "upload" để kiểm tra.
+            </div>
+            <div class="file-upload">
+                <label for="file-upload">Chọn tệp để "tải lên" hệ thống:</label>
+                <input type="file" id="file-upload">
+                <p id="hash-status" class="note"></p>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tên File</th>
+                        <th>Mã Hash (SHA-256)</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody id="file-table-body">
+                    <!-- Các file được tải lên sẽ xuất hiện ở đây -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- PHẦN 3: TÍNH SẴN DÙNG (AVAILABILITY) -->
+        <!-- ====================================================== -->
+        <div class="section">
+            <h3>III. Phân tích Tính Sẵn dùng (Availability)</h3>
+
+            <h4>Demo: Giả lập quá tải hệ thống</h4>
+            <div class="info-box">
+                <strong>Bối cảnh:</strong> Chỉ Admin mới có quyền thực hiện các bài kiểm tra hiệu năng hệ thống.
+            </div>
+            <p>Nhấn nút bên dưới để mô phỏng 10,000 sinh viên cùng truy cập vào hệ thống đăng ký tín chỉ.</p>
+            <button id="stress-test-btn" disabled>Bắt đầu mô phỏng</button>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p id="availability-status" class="note"></p>
+            <div id="availability-result" class="info-box-risk" style="display: none;">
+                <strong>KẾT QUẢ MÔ PHỎNG:</strong> HỆ THỐNG QUÁ TẢI VÀ NGỪNG PHẢN HỒI!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // === PHẦN CHUNG: XÁC ĐỊNH VAI TRÒ VÀ ÁP DỤNG QUYỀN ===
+            const userRole = localStorage.getItem('userRole_PTIT');
+            if (!userRole) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('welcomeMessage').textContent = `Vai trò: ${userRole.charAt(0).toUpperCase() + userRole.slice(1)}`;
+
+            // === 1. DEMO TÍNH BÍ MẬT (CONFIDENTIALITY) ===
+            document.querySelectorAll('.permission-row').forEach(row => {
+                const requiredRole = row.getAttribute('data-role');
+                const statusCell = row.querySelector('.access-status');
+                if (userRole === 'admin' || userRole === requiredRole) {
+                    statusCell.textContent = 'Được phép';
+                    statusCell.className = 'access-status access-allowed';
+                } else {
+                    row.classList.add('row-disabled');
+                    statusCell.textContent = 'Bị từ chối';
+                    statusCell.className = 'access-status access-denied';
+                }
+            });
+
+            if (userRole === 'admin') {
+                document.querySelectorAll('.admin-data-section').forEach(section => section.style.display = 'block');
+
+                // Chức năng Thêm Sinh viên
+                document.getElementById('add-sv-btn').addEventListener('click', function () {
+                    const ma = document.getElementById('sv-ma').value.trim();
+                    const ten = document.getElementById('sv-ten').value.trim();
+                    const ns = document.getElementById('sv-ngaysinh').value.trim();
+                    const cccd = document.getElementById('sv-cccd').value.trim();
+                    if (ma && ten) {
+                        const tableBody = document.getElementById('sinhvien-table-body');
+                        const newRow = tableBody.insertRow();
+                        newRow.innerHTML = `<td>${ma}</td><td>${ten}</td><td>${ns || '(trống)'}</td><td>${cccd || '(trống)'}</td>`;
+                        document.getElementById('sv-ma').value = '';
+                        document.getElementById('sv-ten').value = '';
+                        document.getElementById('sv-ngaysinh').value = '';
+                        document.getElementById('sv-cccd').value = '';
+                    } else {
+                        alert('Vui lòng nhập ít nhất Mã SV và Họ tên.');
+                    }
+                });
+
+                // Chức năng Thêm Giao dịch Tài chính
+                document.getElementById('add-tc-btn').addEventListener('click', function () {
+                    const hm = document.getElementById('tc-hangmuc').value.trim();
+                    const st = document.getElementById('tc-sotien').value.trim();
+                    const gc = document.getElementById('tc-ghichu').value.trim();
+                    if (hm && st) {
+                        const tableBody = document.getElementById('taichinh-table-body');
+                        const newRow = tableBody.insertRow();
+                        const sotienFormatted = parseInt(st).toLocaleString('vi-VN');
+                        newRow.innerHTML = `<td>${hm}</td><td>${sotienFormatted}</td><td>${gc}</td>`;
+                        document.getElementById('tc-hangmuc').value = '';
+                        document.getElementById('tc-sotien').value = '';
+                        document.getElementById('tc-ghichu').value = '';
+                    } else {
+                        alert('Vui lòng nhập Hạng mục và Số tiền.');
+                    }
+                });
+            }
+
+            // === 2. DEMO TÍNH TOÀN VẸN (INTEGRITY) ===
+            const diemInput = document.getElementById('diem-moi');
+            const updateBtn = document.getElementById('update-diem-btn');
+            if (userRole === 'giangvien' || userRole === 'admin') {
+                diemInput.disabled = false;
+                updateBtn.disabled = false;
+                updateBtn.addEventListener('click', function () {
+                    const diemMoiValue = diemInput.value;
+                    const diemGoc = document.getElementById('diem-goc');
+                    if (diemGoc.textContent !== diemMoiValue) {
+                        diemGoc.textContent = diemMoiValue;
+                        diemGoc.style.color = 'red';
+                        diemGoc.style.fontWeight = 'bold';
+                        document.getElementById('integrity-risk-diem').style.display = 'block';
+                    }
+                });
+            }
+
+            const fileInput = document.getElementById('file-upload');
+            const hashStatus = document.getElementById('hash-status');
+            const fileTableBody = document.getElementById('file-table-body');
+            fileInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                hashStatus.innerHTML = '<i>Đang tính toán mã hash...</i>';
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const fileContent = e.target.result;
+                    const wordArray = CryptoJS.lib.WordArray.create(fileContent);
+                    const hash = CryptoJS.SHA256(wordArray).toString(CryptoJS.enc.Hex);
+
+                    const fileObjectURL = URL.createObjectURL(new Blob([fileContent], { type: file.type }));
+
+                    const newRow = fileTableBody.insertRow(0);
+                    newRow.classList.add('new-file-row');
+                    newRow.innerHTML = `
+                        <td>${file.name}</td>
+                        <td class="hash-code">${hash}</td>
+                        <td><a href="${fileObjectURL}" download="${file.name}">Tải về</a></td>
+                    `;
+
+                    hashStatus.innerHTML = `<strong style="color: #27ae60;">Đã "tải lên" và tính hash cho file: ${file.name}</strong>`;
+                };
+                reader.readAsArrayBuffer(file);
+            });
+
+            // === 3. DEMO TÍNH SẴN DÙNG (AVAILABILITY) ===
+            const stressTestBtn = document.getElementById('stress-test-btn');
+            if (userRole === 'admin') {
+                stressTestBtn.disabled = false;
+                stressTestBtn.addEventListener('click', function () {
+                    this.disabled = true;
+                    const progressBar = document.getElementById('progress-bar');
+                    const availabilityStatus = document.getElementById('availability-status');
+                    const availabilityResult = document.getElementById('availability-result');
+                    availabilityStatus.textContent = 'Đang xử lý 10,000 yêu cầu...';
+                    availabilityResult.style.display = 'none';
+                    progressBar.style.width = '0%';
+                    progressBar.style.backgroundColor = '#3498db';
+                    let width = 0;
+                    const interval = setInterval(function () {
+                        if (width >= 100) {
+                            clearInterval(interval);
+                            availabilityStatus.textContent = 'Mô phỏng hoàn tất.';
+                            this.disabled = false;
+                            availabilityResult.style.display = 'block';
+                            progressBar.style.backgroundColor = '#e74c3c';
+                        } else {
+                            let increment = (width > 60 && width < 95) ? 0.3 : 1.5;
+                            width += increment;
+                            if (width > 100) width = 100;
+                            progressBar.style.width = width + '%';
+                        }
+                    }.bind(this), 50);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

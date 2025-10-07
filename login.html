@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Cổng thông tin Sinh viên PTIT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="form-container">
+            <img src="https://ptit.daotaotuxa.net/wp-content/uploads/2025/02/logo-ptit-logo-1.png" alt="Logo PTIT"
+                class="logo">
+            <h2>CỔNG THÔNG TIN SINH VIÊN</h2>
+            <p>Demo Phân tích Mô hình An ninh CIA</p>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Tên đăng nhập (Chọn vai trò để Demo)</label>
+                    <select id="username" name="username" required>
+                        <option value="sinhvien">Sinh Viên (Quyền cơ bản)</option>
+                        <option value="giangvien">Giảng Viên (Quyền nâng cao)</option>
+                        <option value="admin">Quản trị viên (Quyền cao nhất)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password" value="123456" required>
+                </div>
+
+                <div class="info-box-risk">
+                    <strong>Rủi ro về Tính Bí mật (Confidentiality):</strong>
+                    <p>Hệ thống chỉ dùng mật khẩu (1 yếu tố). Nếu mật khẩu bị lộ qua email lừa đảo (phishing), tài khoản
+                        sẽ bị chiếm đoạt.</p>
+                </div>
+
+                <button type="submit">Đăng Nhập</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const role = document.getElementById('username').value;
+            localStorage.setItem('userRole_PTIT', role);
+            window.location.href = 'dashboard.html';
+        });
+    </script>
+</body>
+
+</html>
